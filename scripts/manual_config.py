@@ -25,8 +25,8 @@ class ForecastConfig:
 
 def load_config(project_root: Path) -> ForecastConfig:
     config_path = project_root / "manual_forecast.local.toml"
-    template_path = project_root / "templates" / "manual_forecast.example.toml"
-    hint = f"请检查根配置 {config_path}，并参考模板 {template_path}。"
+    guide_path = project_root / "使用手册.md"
+    hint = f"请检查根目录配置 {config_path}，根据实际情况修改参数；参数说明见 {guide_path} 第 0 节。"
 
     def invalid(message: str) -> ValueError:
         return ValueError(f"{message}\n{hint}")
@@ -35,7 +35,7 @@ def load_config(project_root: Path) -> ForecastConfig:
         with config_path.open("rb") as config_file:
             values = tomllib.load(config_file)
     except FileNotFoundError as exc:
-        raise invalid("缺少手动预测配置文件，请先从模板复制创建。") from exc
+        raise invalid("缺少手动预测配置文件，请按使用手册第 0 节在项目根目录创建。") from exc
     except OSError as exc:
         raise invalid("无法读取手动预测配置文件，请检查文件路径和读取权限。") from exc
     except ValueError as exc:

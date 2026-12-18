@@ -55,7 +55,7 @@ goto finish
 :missing_config
 >&2 echo ERROR: Required local configuration was not found:
 >&2 echo "%CONFIG_FILE%"
->&2 echo ERROR: Copy templates\manual_forecast.example.toml to the project root as manual_forecast.local.toml, then edit it.
+>&2 echo ERROR: Create manual_forecast.local.toml in the project root with all 11 parameters, then edit them for your data.
 goto finish
 
 :invalid_root

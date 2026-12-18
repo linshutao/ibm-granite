@@ -7,7 +7,7 @@
 3. 使用项目内 `.venv`、CPU 和固定版本；不要向全局 Python 装包，不修改系统 PATH/执行策略，不自行升级依赖、模型或官方源码。
 4. 根据实际 Python 路径执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -PythonPath '<Python绝对路径>'`。首次安装允许联网下载依赖、固定官方源码、权重和示例数据，不需要 Hugging Face 登录。
 5. 按安装实践第 7、8、11 节检查预测表、图表、运行记录、依赖状态，再用新结果目录完成离线重复预测。不得仅凭安装命令成功宣称可用。准确报告本机验证结果。
-6. 如需配置手动预测，将 `templates/manual_forecast.example.toml` 复制为项目根目录 `manual_forecast.local.toml`，仅在不存在时创建；先读取已有参数，保留用户设置。该本地文件是唯一参数来源，模板的 11 项均需保留；内部程序在 `scripts/manual_forecast.py`，配置读取在 `scripts/manual_config.py`，不要另加 Python 顶部配置入口。模型安装不需要用户提供业务 CSV，不要擅自运行用户数据。
+6. 如需配置手动预测，直接编辑项目根目录的 `manual_forecast.local.toml`，根据实际 CSV 路径、列名和采样间隔修改参数；先读取已有参数，保留用户设置。文件不存在时按 `使用手册.md` 第 0 节在根目录创建。该本地文件是唯一参数来源，11 项均需保留；内部程序在 `scripts/manual_forecast.py`，配置读取在 `scripts/manual_config.py`，不要另加 Python 顶部配置入口。模型安装不需要用户提供业务 CSV，不要擅自运行用户数据。
 
 ## 修改与分享
 
