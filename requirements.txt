@@ -1,0 +1,5 @@
+# Install the CPU PyTorch wheel first, as described in README.md.
+torch==2.10.0
+transformers==4.57.6
+matplotlib>=3.9,<4
+-e ./granite-tsfm

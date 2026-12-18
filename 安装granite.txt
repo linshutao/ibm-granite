@@ -1,0 +1,4 @@
+https://ai.gitcode.com/hf_mirrors/ibm-granite/granite-timeseries-flowstate-r1
+https://github.com/ibm-granite/granite-tsfm/blob/main/notebooks/hfdemo/flowstate_getting_started.ipynb
+https://github.com/ibm-granite/granite-tsfm/?tab=readme-ov-file#initial-setup
+https://blog.csdn.net/gitblog_00091/article/details/151479796?ops_request_misc=elastic_search_misc&request_id=72090f58d13bdc307bd11b9e7d120459&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~ElasticSearch~search_v2-2-151479796-null-null.142^v102^pc_search_result_base7&utm_term=Granite%20FlowState%20%E4%B8%8B%E8%BD%BD&spm=1018.2226.3001.4187

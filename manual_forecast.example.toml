@@ -1,0 +1,40 @@
+# 首次复制为 manual_forecast.local.toml 后填写；不要覆盖已有本地配置。
+# 本地文件优先覆盖 manual_forecast.py 同名参数，不随 Git 上传。
+# 路径使用单引号保留 Windows 反斜杠；此文件只填值，不支持 Python 表达式。
+
+# 必填：历史 CSV 路径；相对路径以项目目录为基准。
+CSV_PATH = 'D:\data\history.csv'
+
+# 必填：预测列名，必须与 CSV 第一行表头完全一致，例如 '功率(kW)'。
+VALUE_COLUMN = 'value'
+
+# 编码：auto 自动识别常见 UTF-8、GBK/GB18030 等；必要时填 'gbk'。
+CSV_ENCODING = 'auto'
+
+# 时间列：auto 自动识别；也可指定列名；空字符串表示只输出步数。
+TIME_COLUMN = 'auto'
+
+# 特殊日期/时间分列：此处填日期列名，TIME_COLUMN 填时间列名；否则保持空。
+DATE_COLUMN = ''
+
+# 自动补值开关：true 开启，false 要求历史数值列没有任何空值，布尔值小写。
+# 中间线性插值，首尾使用最近有效值；有缺失时至少需两个有效值。
+# 只在内存处理，不改原 CSV；非法文字、无穷值和时间轴缺口仍报错。
+# 连续长缺口或首尾补值无法还原真实波动，结果需谨慎参考。
+AUTO_INTERPOLATE = true
+
+# 未来点数：5 分钟预测一天填 288，15 分钟填 96，小时填 24。
+PREDICTION_LENGTH = 288
+
+# 时间尺度不是单位换算；按日周期，5 分钟为下值，15 分钟为 0.25，小时为 1.0。
+# 没有明确周期时可先用 1.0；只填数值，不能填写 1/12 等表达式。
+SCALE_FACTOR = 0.08333333333333333
+
+# 0 读取全部历史；正整数仅保留最近 N 点，仍受模型有效窗口限制。
+CONTEXT_LENGTH = 0
+
+# CPU 线程数：1 至 4，需要兼顾其他程序时可填 2。
+THREADS = 4
+
+# 结果父目录；每次自动创建新子目录；主结果为 forecast.csv 的 mean 列。
+OUTPUT_ROOT = 'results\manual'
