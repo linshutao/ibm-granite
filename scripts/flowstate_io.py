@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any
 from csv_encoding import detect_csv_encoding
 from csv_time import CsvTimeBuffer, TimeAxis
 from csv_values import CsvValueBuffer
+from forecast_html import save_forecast_html
+from forecast_precision import DEFAULT_DECIMAL_PLACES, format_forecast_value, validate_decimal_places
 
 if TYPE_CHECKING:
     import torch
@@ -20,7 +22,7 @@ if TYPE_CHECKING:
 DEMO_REPO = "hf-internal-testing/etth1-hourly-batch"
 DEMO_FILE = "train-batch.pt"
 DEMO_REVISION = "7d1482216facd15edcfd425bc3450c935209d07e"
-OUTPUT_NAMES = ("context.csv", "forecast.csv", "forecast.png", "run_info.json")
+OUTPUT_NAMES = ("context.csv", "forecast.csv", "forecast.png", "forecast.html", "run_info.json")
 
 
 @dataclass
@@ -174,7 +176,9 @@ def save_forecast(
     prediction: torch.Tensor,
     quantiles: torch.Tensor,
     levels: list[float],
+    decimal_places: int = DEFAULT_DECIMAL_PLACES,
 ) -> None:
+    validate_decimal_places(decimal_places)
     import matplotlib
 
     matplotlib.use("Agg", force=True)
@@ -183,8 +187,14 @@ def save_forecast(
 
     output_dir.mkdir(parents=True, exist_ok=True)
     history = data.context.numpy()
-    point = prediction.numpy()
-    bands = quantiles.numpy()
+    point_text = [format_forecast_value(value, decimal_places) for value in prediction.tolist()]
+    bands_text = [
+        [format_forecast_value(value, decimal_places) for value in band]
+        for band in quantiles.tolist()
+    ]
+    # 图表直接使用已导出精度的数值，模型输出仍保留原始精度供指标计算。
+    point = np.asarray(point_text, dtype=np.float64)
+    bands = np.asarray(bands_text, dtype=np.float64)
     target = data.target.numpy() if data.target is not None else None
     horizon = len(point)
     timeline = data.time_axis
@@ -215,8 +225,8 @@ def save_forecast(
             [
                 *([future_times[index].isoformat(sep=" ")] if future_times is not None else []),
                 index + 1,
-                float(point[index]),
-                *[float(value) for value in bands[:, index]],
+                point_text[index],
+                *[band[index] for band in bands_text],
                 float(target[index]) if target is not None and index < len(target) else "",
             ]
             for index in range(horizon)
@@ -255,6 +265,13 @@ def save_forecast(
         figure.savefig(output_dir / "forecast.png", dpi=160)
     finally:
         plt.close(figure)
+    save_forecast_html(
+        output_dir / "forecast.html",
+        timestamps=[value.isoformat(sep=" ") for value in future_times] if future_times is not None else None,
+        values=point.tolist(),
+        y_label=data.source.get("value_column", "数值"),
+        decimal_places=decimal_places,
+    )
 
 
 def write_run_info(output_dir: Path, info: dict[str, Any]) -> None:

@@ -24,6 +24,7 @@ from flowstate_io import (
     validate_output_dir,
     write_run_info,
 )
+from forecast_precision import DEFAULT_DECIMAL_PLACES, MAX_DECIMAL_PLACES
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -75,6 +76,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prediction-length", type=positive_int, default=96)
     parser.add_argument("--context-length", type=nonnegative_int, default=0, help="最近历史点数，0 不限")
     parser.add_argument("--scale-factor", type=positive_float, default=1.0)
+    parser.add_argument(
+        "--decimal-places", type=nonnegative_int, choices=range(MAX_DECIMAL_PLACES + 1),
+        default=DEFAULT_DECIMAL_PLACES, help="预测结果保留的小数位，默认 2，0 表示整数",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("results/demo"))
     parser.add_argument("--sample-index", type=nonnegative_int, default=42)
     parser.add_argument("--threads", type=positive_int, choices=range(1, 5), default=min(4, os.cpu_count() or 1))
@@ -267,7 +272,7 @@ def run(args: argparse.Namespace) -> None:
     else:
         metrics["reason"] = "target_missing" if data.target is None else "target_too_short"
     phase = time.perf_counter()
-    save_forecast(output_dir, data, prediction, quantiles, levels)
+    save_forecast(output_dir, data, prediction, quantiles, levels, decimal_places=args.decimal_places)
     output_seconds = time.perf_counter() - phase
     info = {
         "started_at_utc": started_at.isoformat(),
@@ -291,6 +296,7 @@ def run(args: argparse.Namespace) -> None:
             "scale_factor": args.scale_factor,
             "sample_index": args.sample_index if csv_path is None else None,
             "threads": args.threads,
+            "decimal_places": args.decimal_places,
         },
         "runtime": {
             "device": "cpu",
@@ -328,6 +334,7 @@ def run(args: argparse.Namespace) -> None:
     if metrics["evaluated_points"]:
         print(f"MAE={metrics['mae']:.6g}，MSE={metrics['mse']:.6g}。", flush=True)
     print(f"预测完成：{output_dir}", flush=True)
+    print(f"交互曲线：{output_dir / 'forecast.html'}（双击打开，悬停查看数据）", flush=True)
 
 
 def main() -> int:

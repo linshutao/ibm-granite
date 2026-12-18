@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 
 from csv_encoding import detect_csv_encoding
+from flowstate_io import OUTPUT_NAMES
 from manual_config import ForecastConfig, load_config
 
 
@@ -68,10 +69,12 @@ def run(config: ForecastConfig) -> int:
         f"--time-column={config.time_column or 'none'}", f"--date-column={config.date_column}",
         "--prediction-length", str(config.prediction_length), "--context-length", str(config.context_length),
         "--scale-factor", str(config.scale_factor), "--threads", str(config.threads), "--output-dir", str(output),
+        "--decimal-places", str(config.decimal_places),
     ]
     if config.auto_interpolate:
         arguments.append("--auto-interpolate")
     print(f"历史文件：{source}\nCSV读取编码：{selected_encoding}\n预测列：{config.value_column}\n未来点数：{config.prediction_length}\n结果目录：{output}", flush=True)
+    print(f"预测结果保留小数位：{config.decimal_places}", flush=True)
     mode = "开启，中间线性插值、首尾最近值填充" if config.auto_interpolate else "关闭，任何空值都会报错"
     print(f"自动补值：{mode}。按原始时间标注结果，不做时区转换，不改原 CSV。", flush=True)
     completed = subprocess.run(arguments, cwd=PROJECT_ROOT, env=environment, check=False)
@@ -80,7 +83,7 @@ def run(config: ForecastConfig) -> int:
         return completed.returncode
     result = output / "forecast.csv"
     info_path = output / "run_info.json"
-    if not result.is_file() or not info_path.is_file():
+    if any(not (output / name).is_file() for name in OUTPUT_NAMES):
         raise RuntimeError("预测程序未生成完整的结果文件，请检查上方日志。")
     info = json.loads(info_path.read_text(encoding="utf-8"))
     if info.get("outputs", {}).get("prediction_shape") != [1, config.prediction_length, 1]:
@@ -95,8 +98,9 @@ def run(config: ForecastConfig) -> int:
             flush=True,
         )
     else:
-        print("未使用时间列，本次仅输出步数；需要具体时间请设置 TIME_COLUMN/DATE_COLUMN。", flush=True)
+        print("未使用时间列，CSV 仅输出步数，HTML 会提示缺少时间数据；请设置 TIME_COLUMN/DATE_COLUMN。", flush=True)
     print(f"曲线图：{output / 'forecast.png'}", flush=True)
+    print(f"交互曲线：{output / 'forecast.html'}（双击打开，悬停查看数据）", flush=True)
     return 0
 
 

@@ -7,6 +7,8 @@ import tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from forecast_precision import DEFAULT_DECIMAL_PLACES, validate_decimal_places
+
 
 @dataclass(frozen=True)
 class ForecastConfig:
@@ -21,6 +23,7 @@ class ForecastConfig:
     context_length: int
     threads: int
     output_root: str
+    decimal_places: int = DEFAULT_DECIMAL_PLACES
 
 
 def load_config(project_root: Path) -> ForecastConfig:
@@ -42,6 +45,8 @@ def load_config(project_root: Path) -> ForecastConfig:
         # 同时覆盖 TOML 语法、UTF-8 解码和超长整数字面量错误。
         raise invalid("手动预测配置的 TOML 格式、UTF-8 编码或数值无效。") from exc
 
+    # 兼容新增精度选项之前的本地配置，原有必填项仍严格校验。
+    values.setdefault("DECIMAL_PLACES", DEFAULT_DECIMAL_PLACES)
     key_names = {field.name.upper(): field.name for field in fields(ForecastConfig)}
     missing = sorted(key_names.keys() - values.keys())
     unknown = sorted(values.keys() - key_names.keys())
@@ -52,6 +57,11 @@ def load_config(project_root: Path) -> ForecastConfig:
         problems.append(f"未知配置项：{', '.join(unknown)}")
     if problems:
         raise invalid("；".join(problems) + "。")
+
+    try:
+        validate_decimal_places(values["DECIMAL_PLACES"])
+    except ValueError as exc:
+        raise invalid(str(exc)) from exc
 
     for key in (
         "CSV_PATH",

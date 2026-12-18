@@ -142,6 +142,7 @@ def run(args: argparse.Namespace) -> None:
     }
     save_power_outputs(output, forecast, backtests, metrics, history_audit(raw, prepared), run_info)
     print(f"预测及回测完成：{output}", flush=True)
+    print(f"交互曲线：{output / 'forecast.html'}（双击打开，悬停查看数据）", flush=True)
     print(json.dumps(run_info["forecast_summary"], ensure_ascii=False), flush=True)
 
 

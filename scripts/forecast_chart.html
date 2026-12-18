@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>预测结果</title>
+  <style>__FORECAST_STYLE__</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="chart-title">预测结果</h1>
+      <p id="chart-summary"></p>
+    </header>
+    <p id="chart-empty" class="empty-state" role="status" hidden></p>
+    <section id="chart-panel" class="chart-panel" aria-label="未来预测曲线" hidden>
+      <div class="toolbar">
+        <span class="legend"><span class="legend-swatch" aria-hidden="true"></span>预测均值</span>
+        <button type="button" id="reset-range">重置范围</button>
+      </div>
+      <div id="chart-stage" class="chart-stage">
+        <canvas id="chart-main" aria-hidden="true"></canvas>
+        <canvas id="chart-overlay" tabindex="0" role="img" aria-label="可交互预测曲线，使用左右方向键逐点查看" aria-describedby="chart-help point-summary"></canvas>
+        <div id="chart-tooltip" class="tooltip" hidden>
+          <strong id="tooltip-label"></strong>
+          <dl><dt>预测值</dt><dd id="tooltip-value"></dd></dl>
+        </div>
+      </div>
+      <div class="range-controls">
+        <label for="range-start">起点<input id="range-start" type="range" min="0" max="0" value="0" step="1"></label>
+        <label for="range-end">终点<input id="range-end" type="range" min="0" max="0" value="0" step="1"></label>
+      </div>
+      <p id="range-summary" class="range-summary"></p>
+      <p id="chart-help" class="help">鼠标移到曲线上查看数值；拖动起点、终点缩小范围。点击图表后，可用左右方向键逐点查看。</p>
+      <p id="point-summary" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+    <p id="chart-error" class="error" hidden>图表未能加载，请查看同目录的 CSV 或 PNG 结果。</p>
+    <noscript><p class="error">请启用浏览器 JavaScript 以查看交互曲线，也可以查看同目录的 CSV 或 PNG。</p></noscript>
+  </main>
+  <script id="forecast-data" type="application/json">__FORECAST_DATA__</script>
+  <script>__FORECAST_SCRIPT__</script>
+</body>
+</html>

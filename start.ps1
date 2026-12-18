@@ -10,7 +10,12 @@ param(
     [string]$CsvEncoding = "auto",
     [switch]$AutoInterpolate,
     [string]$TimeColumn = "auto",
-    [string]$DateColumn = ""
+    [string]$DateColumn = "",
+    [ValidateScript({
+        ($_ -is [int] -or $_ -is [long] -or $_ -is [string]) -and
+        [string]$_ -cmatch '^(?:[0-9]|10)$'
+    })]
+    $DecimalPlaces = 2
 )
 
 $ErrorActionPreference = "Stop"
@@ -40,6 +45,7 @@ $runArgs = @(
     "--prediction-length", $PredictionLength,
     "--context-length", $ContextLength,
     "--scale-factor", $ScaleFactor.ToString([Globalization.CultureInfo]::InvariantCulture),
+    "--decimal-places", $DecimalPlaces,
     "--output-dir", $OutputDir,
     "--sample-index", $SampleIndex,
     "--threads", $Threads

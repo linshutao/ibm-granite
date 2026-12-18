@@ -9,6 +9,8 @@ from typing import Any
 
 import pandas as pd
 
+from power_html import save_power_html
+
 
 _QUANTILES = [f"q0_{level}_kw" for level in range(1, 10)]
 _FORECAST_LABELS = {
@@ -276,6 +278,7 @@ def _write_report(
         "- history_prepared.csv：完整历史处理明细，原始缺失及尾部缺口留空。",
         "- run_info.json：严格 JSON 运行记录，不允许 NaN 或 Infinity。",
         "- forecast.png：正式预测均值、分位边界、可用时的区间填充及两条基线。",
+        "- forecast.html：仅展示正式预测均值，按实际时间悬停查看功率(kW)。",
         "- backtest.png：逐日实测与三种方法的对比图。",
         "- 评估报告.md：本报告。",
         "",
@@ -396,3 +399,4 @@ def save_power_outputs(
     (output_dir / "run_info.json").write_text(metadata, encoding="utf-8")
     _write_report(output_dir, forecast, backtests, metrics, history, run_info)
     _write_plots(output_dir, forecast, backtests, run_info)
+    save_power_html(output_dir, forecast, target_date)
