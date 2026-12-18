@@ -1,5 +1,5 @@
-# 首次复制为 manual_forecast.local.toml 后填写；不要覆盖已有本地配置。
-# 本地文件优先覆盖 manual_forecast.py 同名参数，不随 Git 上传。
+# 首次复制到项目根目录并命名为 manual_forecast.local.toml；不要覆盖已有配置。
+# 本地文件是唯一参数来源，以下 11 项均需保留；本地文件不随 Git 上传。
 # 路径使用单引号保留 Windows 反斜杠；此文件只填值，不支持 Python 表达式。
 
 # 必填：历史 CSV 路径；相对路径以项目目录为基准。

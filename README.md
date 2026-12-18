@@ -41,11 +41,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 ```powershell
 if (-not (Test-Path -LiteralPath .\manual_forecast.local.toml)) {
-    Copy-Item .\manual_forecast.example.toml .\manual_forecast.local.toml
+    Copy-Item .\templates\manual_forecast.example.toml .\manual_forecast.local.toml
 }
 ```
 
-用文本编辑器打开 `manual_forecast.local.toml`，根据中文注释填写历史 CSV 路径、预测列、未来点数等，再双击 `开始预测.cmd`。本地参数文件不会提交到 Git。已有本地文件时直接编辑，避免覆盖自己的参数；没有本地文件时，也可填写 `manual_forecast.py` 顶部参数。有本地文件时以其填写的项为准。
+日常使用只有两步：编辑根目录的 **`manual_forecast.local.toml`**，再双击 **`开始预测.cmd`**。本地参数文件是唯一的手动预测配置入口，不会提交到 Git；已有时直接编辑并保留自己的参数。内部程序位于 `scripts/`，模板位于 `templates/`，均无需修改。缺少配置文件、必需参数或填写错误时会明确报错。
 
 也可以直接传命令参数：
 
@@ -67,8 +67,10 @@ CSV 需要按时间从旧到新、等间隔排列，每次预测一个数值列�
 | `安装实践.md` | 面向 AI 的完整安装、验收和迁移实践 |
 | `使用手册.md` | 入门使用、CSV 预测、结果解读 |
 | `install.ps1` / `start.ps1` | 安装验证 / 日常预测 |
-| `manual_forecast.py` / `开始预测.cmd` | 填写参数后执行预测 |
-| `manual_forecast.example.toml` | 可复制的本地参数模板 |
+| `manual_forecast.local.toml` | 本机唯一的手动预测配置，首次从模板创建，不上传 |
+| `开始预测.cmd` | 双击执行手动预测 |
+| `templates/manual_forecast.example.toml` | 首次创建本地配置的模板 |
+| `scripts/manual_forecast.py` / `scripts/manual_config.py` | 内部执行程序与配置读取，无需编辑 |
 | `scripts/` | 预测、CSV 处理、图表和回测源码 |
 | `requirements*.txt` | 基础依赖约束和 Python 3.14 实践锁文件 |
 

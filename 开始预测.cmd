@@ -7,7 +7,8 @@ set "PYTHONDONTWRITEBYTECODE=1"
 set "ERRORLEVEL="
 set "ROOT_DIR=%~dp0"
 set "PYTHON_EXE=%ROOT_DIR%.venv\Scripts\python.exe"
-set "PARAM_FILE=%ROOT_DIR%manual_forecast.py"
+set "ENTRY_FILE=%ROOT_DIR%scripts\manual_forecast.py"
+set "CONFIG_FILE=%ROOT_DIR%manual_forecast.local.toml"
 set "EXIT_CODE=1"
 set "NO_PAUSE="
 set "INVALID_ARGUMENT="
@@ -27,10 +28,11 @@ goto parse_args
 :check_args
 if defined INVALID_ARGUMENT goto invalid_argument
 if not exist "%PYTHON_EXE%" goto missing_python
-if not exist "%PARAM_FILE%" goto missing_params
+if not exist "%ENTRY_FILE%" goto missing_entry
+if not exist "%CONFIG_FILE%" goto missing_config
 pushd "%ROOT_DIR%" >nul
 if errorlevel 1 goto invalid_root
-"%PYTHON_EXE%" "%PARAM_FILE%"
+"%PYTHON_EXE%" "%ENTRY_FILE%"
 set "EXIT_CODE=%ERRORLEVEL%"
 popd
 goto finish
@@ -45,9 +47,15 @@ goto finish
 >&2 echo ERROR: Use the existing project environment; global Python is not used.
 goto finish
 
-:missing_params
->&2 echo ERROR: Required parameter file was not found:
->&2 echo "%PARAM_FILE%"
+:missing_entry
+>&2 echo ERROR: Required forecast program was not found:
+>&2 echo "%ENTRY_FILE%"
+goto finish
+
+:missing_config
+>&2 echo ERROR: Required local configuration was not found:
+>&2 echo "%CONFIG_FILE%"
+>&2 echo ERROR: Copy templates\manual_forecast.example.toml to the project root as manual_forecast.local.toml, then edit it.
 goto finish
 
 :invalid_root
