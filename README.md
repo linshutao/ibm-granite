@@ -41,7 +41,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
 
 仓库根目录提供 **`manual_forecast.example.toml`**，包含全部 11 项参数和中文说明。新环境仅在 `manual_forecast.local.toml` 不存在时，从示例复制为该文件，再按实际情况修改；具体命令见 [使用手册.md](使用手册.md) 第 0 节。已有本地配置时直接编辑，不要复制覆盖。
 
-程序仅加载 `manual_forecast.local.toml`，该文件被 Git 忽略，不会随仓库上传；示例文件随仓库分发。内部程序位于 `scripts/`，无需修改。缺少配置文件、必需参数或填写错误时会明确报错。
+内部程序位于 `scripts/`，无需修改。缺少配置文件、必需参数或填写错误时会明确报错。
 
 也可以直接传命令参数：
 
